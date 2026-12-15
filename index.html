@@ -957,6 +957,7 @@ body.exam-lock .app-shell, body.exam-lock #gate, body.exam-lock .toast-container
           <span class="nav-badge" id="mob-hud">NVL 1</span>
           <button type="button" class="side-btn" id="mob-theme-btn" style="padding:4px 8px">Tema</button>
           <button type="button" class="side-btn" id="mob-prof-btn" style="padding:4px 8px">Perfil</button>
+          <button type="button" class="side-btn" id="mob-logout-btn" style="padding:4px 8px;color:var(--crimson);border-color:rgba(239,68,68,0.35)">Salir</button>
         </div>
       </div>
       <div class="mobile-tabs" role="tablist">
@@ -5013,6 +5014,58 @@ try {
     }, 600);
   }
 } catch (e) {}
+
+/* ===== Cerrar sesión (logout local) ===== */
+(function initLogout() {
+  const gate    = document.getElementById('gate');
+  const gm      = document.getElementById('gm');
+  const btnPc   = document.getElementById('logout-btn');
+  const btnMob  = document.getElementById('mob-logout-btn');
+
+  function doLogout() {
+    if (!confirm('¿Cerrar sesión?\n\nVolverás a la pantalla de acceso. Tus datos se conservan.')) return;
+
+    // 1) Detener síntesis de voz y micrófono si están activos
+    try {
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      const micBtn = document.getElementById('mic');
+      if (micBtn && micBtn.getAttribute('aria-pressed') === 'true') micBtn.click();
+    } catch (_) {}
+
+    // 2) Parar el temporizador de examen si estaba activo
+    try {
+      const examOverlay = document.getElementById('exam-overlay');
+      if (examOverlay && !examOverlay.hidden) {
+        const exitBtn = document.getElementById('exam-exit');
+        if (exitBtn) exitBtn.click();
+      }
+    } catch (_) {}
+
+    // 3) Mostrar de nuevo el gate
+    if (gate) {
+      gate.hidden = false;
+      gate.style.display = 'flex';
+    }
+    if (gm) gm.textContent = 'Sesión cerrada. Introduce tu perfil para continuar.';
+
+    // 4) Enfocar el campo de nombre
+    const nameInput = document.getElementById('prof-name');
+    if (nameInput) setTimeout(() => nameInput.focus(), 60);
+
+    // 5) Asegurar que el body no queda bloqueado
+    document.body.classList.remove('exam-lock');
+
+    // 6) Toast informativo
+    try {
+      if (typeof toast === 'function') {
+        toast('Sesión cerrada correctamente', 'success');
+      }
+    } catch (_) {}
+  }
+
+  if (btnPc)  btnPc.addEventListener('click', doLogout);
+  if (btnMob) btnMob.addEventListener('click', doLogout);
+})();
 </script>
 </body>
 </html>
