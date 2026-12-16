@@ -5152,6 +5152,23 @@ const uiTranslationObserver = new MutationObserver(records => {
 });
 uiTranslationObserver.observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 
+const SPEAK_ICON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> ';
+function refreshChatLanguage() {
+  // Mensaje de bienvenida
+  const welcome = document.querySelector('.msg[data-welcome="1"]');
+  if (welcome) {
+    welcome.textContent = t('welcomeMsg').replace('{first}', profile.name.split(' ')[0]);
+    const spk = welcome.parentElement.querySelector('.msg-speak-btn');
+    if (spk) spk.onclick = () => say(welcome.textContent);
+  }
+  // Remitente del bot
+  document.querySelectorAll('.msg-row.bot .msg-sender').forEach(s => {
+    const n = [...s.childNodes].find(x => x.nodeType === 3);
+    if (n) n.nodeValue = t('botSender');
+  });
+  // Botón "Escuchar"
+  document.querySelectorAll('.msg-speak-btn').forEach(b => { b.innerHTML = SPEAK_ICON + t('listenBtn'); });
+}
 /* Language */
 function applyLanguage(lang) {
   if (!I18N[lang]) lang = 'es';
