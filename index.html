@@ -5291,6 +5291,7 @@ function applyLanguage(lang) {
   if (typeof renderProject === 'function') renderProject();
   if (typeof renderCicd === 'function') renderCicd();
   translateAllUI();
+  refreshChatLanguage(); 
   uiPreviousLang = currentLang;
   updHud();
 }
@@ -5301,8 +5302,8 @@ $('mob-lang-select').onchange = () => applyLanguage($('mob-lang-select').value);
 applyLanguage(currentLang);
 check();
 fcUpdateBadge();
-add(t('welcomeMsg').replace('{first}', profile.name.split(' ')[0]), 'bot');
-
+add(t('welcomeMsg').replace('{first}', profile.name.split(' ')[0]), 'bot').dataset.welcome = '1';
+  
 /* First-run tips */
 try {
   if (!localStorage.getItem('asistente_tips_v3')) {
